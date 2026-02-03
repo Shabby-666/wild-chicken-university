@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>毕业考试 - 野鸡验证</title>
+    <script id="CaptchaScript" src="https://t-captcha.gjacky.com/Captcha.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 1rem 2rem;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo span {
+            color: white;
+            font-size: 14px;
+        }
+        .header h1 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .exam-card {
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+        }
+        .exam-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .exam-subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        #captcha-container {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .loading {
+            color: #999;
+            font-size: 0.875rem;
+        }
+        .success-message {
+            display: none;
+            padding: 2rem;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 0.5rem;
+        }
+        .success-message.show {
+            display: block;
+        }
+        .success-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .success-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #166534;
+            margin-bottom: 0.5rem;
+        }
+        .success-text {
+            color: #15803d;
+            margin-bottom: 1.5rem;
+        }
+        .close-btn {
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .close-btn:hover {
+            background: #333;
+        }
+        .footer {
+            border-top: 1px solid #e5e5e5;
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <img src="logo.png" alt="野鸡大学" class="w-8 h-8 mr-3 object-contain">
+            <div class="flex flex-col">
+                <h1 class="text-sm font-semibold">野鸡大学 - 毕业考试</h1>
+                <span class="text-xs text-gray-500">加里敦学业联盟成员校</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="exam-card">
+            <h2 class="exam-title">野鸡验证</h2>
+            <p class="exam-subtitle">完成验证以证明你是野鸡，即可获得毕业证书。</p>
+            
+            <div id="captcha-container">
+                <p class="loading">正在加载验证...</p>
+            </div>
+            
+            <div id="success-message" class="success-message">
+                <div class="success-icon">🎉</div>
+                <h3 class="success-title">考试通过！</h3>
+                <p class="success-text">恭喜你！你已成功完成毕业考试。</p>
+                <button class="close-btn" onclick="closeWindow()">关闭并获取毕业证书</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 野鸡大学. 保留所有权利.</p>
+    </footer>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        var v_appId = urlParams.get('app_id');
+        var useDefault = false;
+        if (v_appId == undefined || v_appId == null || v_appId == '') {
+            v_appId = '2033864629';
+            useDefault = true;
+        }
+      
+        var v_uin = urlParams.get('uin');
+        var v_sid = urlParams.get('sid');
+
+        var options = {
+            needFeedBack: false,
+            uin: v_uin,
+            sid: v_sid
+        };
+        
+        // javascript bridge callback
+        var jsBridgeCallback = function (res) {
+            var result = {};
+            if (res && res.ret === 0) {
+                // when success
+                if (useDefault) {
+                    result = { ret: res.ret, msg: 'success', randstr: res.randstr, ticket: res.ticket };
+                } else {
+                    result = { ret: res.ret, msg: 'success', randstr: res.randstr, ticket: res.ticket, appid: v_appId };
+                }
+                
+                // 验证成功，通知父窗口
+                if (window.opener) {
+                    window.opener.postMessage({
+                        type: 'captcha-result',
+                        success: true,
+                        data: result
+                    }, '*');
+                }
+                
+                // 显示成功界面
+                document.getElementById('captcha-container').style.display = 'none';
+                document.getElementById('success-message').classList.add('show');
+                
+            } else {
+                result = { ret: res.ret, msg: 'cancel', randstr: null, ticket: null };
+                
+                // 验证失败
+                if (window.opener) {
+                    window.opener.postMessage({
+                        type: 'captcha-result',
+                        success: false,
+                        data: result
+                    }, '*');
+                }
+            }
+
+            if (window.jsBridge) {
+                window.jsBridge.getData(JSON.stringify(result));
+            } else if (window.webkit) {
+                window.webkit.messageHandlers.callbackToIOSWithPrams.postMessage({ "params": result });
+            } else {
+                console.log(JSON.stringify(result));
+            }
+        }
+
+        var TCaptchaOnError = function (callback) {
+            var ticket = 'terror_1001_' + v_appId + '_' + Math.floor(new Date().getTime() / 1000)
+            callback({
+                ret: 0,
+                randstr: '@' + Math.random().toString(36).substr(2),
+                ticket: ticket,
+                errorCode: 1001,
+                errorMessage: 'jsload_error'
+            })
+        }
+
+        function closeWindow() {
+            window.close();
+        }
+
+        // 自动加载验证码
+        window.onload = function() {
+            try {
+                var captcha = new Captcha(v_appId, jsBridgeCallback, options);
+                captcha.show();
+            } catch (error) {
+                TCaptchaOnError(jsBridgeCallback)
+            }
+        };
+    </script>
+</body>
+</html>

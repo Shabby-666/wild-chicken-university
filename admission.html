@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>录取通知书生成 - 野鸡大学</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #000;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .btn-primary {
+            background: #1a1a1a;
+            color: white;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- 导航栏 -->
+    <nav class="border-b border-gray-200">
+        <div class="w-full px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo - 靠左 -->
+                <a href="index.html" class="flex items-center">
+                    <img src="logo.png" alt="野鸡大学" class="w-8 h-8 mr-2 object-contain">
+                    <div class="flex flex-col items-start">
+                        <span class="font-bold text-base leading-tight">野鸡大学</span>
+                        <span class="text-xs text-gray-500 leading-tight">加里敦学业联盟成员校</span>
+                    </div>
+                </a>
+                
+                <!-- 导航链接 - 靠右 -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="admission.html" class="nav-link text-sm font-medium text-gray-900">录取通知</a>
+                    <a href="diploma.html" class="nav-link text-sm font-medium text-gray-900">毕业证书</a>
+                    <a href="index.html#achievements" class="nav-link text-sm font-medium text-gray-900">学校成就</a>
+                    <a href="index.html#about" class="nav-link text-sm font-medium text-gray-900">关于我们</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="flex-1 py-12 px-4">
+        <div class="max-w-md mx-auto">
+            <div class="text-center mb-8">
+                <img src="logo.png" alt="野鸡大学" class="w-16 h-16 mx-auto mb-4 object-contain">
+                <h1 class="text-3xl font-bold">录取通知书生成</h1>
+                <p class="text-gray-500 mt-2">填写信息生成您的录取通知书</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                    <input type="text" id="studentName" placeholder="请输入您的姓名" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">专业</label>
+                    <input type="text" id="major" placeholder="请输入录取专业" value="摸鱼学"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">录取日期</label>
+                    <input type="date" id="admissionDate" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">开学日期</label>
+                    <input type="date" id="startDate" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">入学日期</label>
+                    <input type="date" id="enrollDate" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all">
+                </div>
+                
+                <button onclick="generatePdf()" 
+                    class="btn-primary w-full py-3 rounded-lg text-sm font-medium mt-4">
+                    下载Word文档
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="border-t border-gray-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500">
+            <p>&copy; 2024 野鸡大学. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 设置默认日期
+        const today = new Date();
+        document.getElementById('admissionDate').valueAsDate = today;
+        
+        const startDate = new Date(today);
+        startDate.setDate(startDate.getDate() + 30);
+        document.getElementById('startDate').valueAsDate = startDate;
+        
+        const enrollDate = new Date(today);
+        enrollDate.setDate(enrollDate.getDate() + 60);
+        document.getElementById('enrollDate').valueAsDate = enrollDate;
+
+        // 生成PDF
+        async function generatePdf() {
+            const studentName = document.getElementById('studentName').value.trim();
+            const major = document.getElementById('major').value.trim();
+            const admissionDate = document.getElementById('admissionDate').value;
+            const startDate = document.getElementById('startDate').value;
+            const enrollDate = document.getElementById('enrollDate').value;
+            
+            if (!studentName) {
+                alert('请输入姓名');
+                return;
+            }
+            
+            if (!admissionDate) {
+                alert('请选择录取日期');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/generate-docx', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        studentName,
+                        major,
+                        admissionDate,
+                        startDate,
+                        enrollDate
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('生成文档失败');
+                }
+                
+                const blob = await response.blob();
+                console.log('收到 blob，大小:', blob.size, '类型:', blob.type);
+                
+                // 创建正确的 blob 类型
+                const pdfBlob = new Blob([blob], { type: 'application/pdf' });
+                const url = window.URL.createObjectURL(pdfBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `录取通知书_${studentName}.docx`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+                
+            } catch (error) {
+                alert('生成PDF失败，请确保服务器已启动（npm start）');
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
